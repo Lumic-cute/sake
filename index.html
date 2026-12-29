@@ -278,15 +278,20 @@
             </div>
 
 
-            <!-- 產地收集牆 -->
-            <div class="washi-card rounded-2xl p-3.5 sm:p-4 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
+            <!-- 產地收集牆（可折疊，預設收起省手機版面） -->
+            <details class="washi-card rounded-2xl p-3.5 sm:p-4 group">
+                <summary class="flex items-center justify-between gap-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                     <h3 class="font-serif text-sm font-bold text-indigoSake"><i class="fa-solid fa-map-location-dot mr-1.5 text-goldAccent"></i>產地收集牆</h3>
-                    <span id="prefectureProgress" class="text-xs font-bold text-slate-500">已收集 0 / 47</span>
+                    <span class="flex items-center gap-2">
+                        <span id="prefectureProgress" class="text-xs font-bold text-slate-500">已收集 0 / 47</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform group-open:rotate-180"></i>
+                    </span>
+                </summary>
+                <div class="space-y-2.5 mt-3">
+                    <div id="prefectureWall" class="space-y-2"></div>
+                    <p class="text-[11px] text-slate-400">點亮起來的產地可篩選酒單，再點一次取消。</p>
                 </div>
-                <div id="prefectureWall" class="space-y-2"></div>
-                <p class="text-[11px] text-slate-400">點亮起來的產地可篩選酒單，再點一次取消。</p>
-            </div>
+            </details>
 
             <!-- 搜尋與篩選區塊 -->
             <div class="washi-card rounded-2xl p-3.5 sm:p-4 space-y-2.5 sm:space-y-3">
@@ -510,6 +515,25 @@
                             <datalist id="riceList">
                                 <option value="山田錦"><option value="雄町"><option value="五百萬石"><option value="美山錦">
                                 <option value="愛山"><option value="出羽燦燦"><option value="八反錦"><option value="亀の尾">
+                                <option value="吟風"><option value="彗星"><option value="千本錦"><option value="酒未來">
+                                <option value="龍の落とし子"><option value="夢の香"><option value="ひとごこち"><option value="若水">
+                                <option value="越淡麗"><option value="一本〆"><option value="華想い"><option value="華吹雪">
+                                <option value="吟ぎんが"><option value="結の香"><option value="秋田酒こまち"><option value="改良信交">
+                                <option value="出羽の里"><option value="雪女神"><option value="玉苗"><option value="蔵の華">
+                                <option value="ひとめぼれ"><option value="ササニシキ"><option value="コシヒカリ"><option value="あきたこまち">
+                                <option value="ミルキークイーン"><option value="朝日"><option value="辨慶"><option value="神力">
+                                <option value="穀良都"><option value="短稈渡船"><option value="渡船"><option value="山酒4号">
+                                <option value="金紋錦"><option value="たかね錦"><option value="しらかば錦"><option value="長野県産山田錦">
+                                <option value="播州山田錦"><option value="特A山田錦"><option value="山田穂"><option value="兵庫夢錦">
+                                <option value="但馬強力"><option value="強力"><option value="五百万石"><option value="富の香">
+                                <option value="石川門"><option value="百万石乃白"><option value="華越前"><option value="越の雫">
+                                <option value="さかほまれ"><option value="山の香"><option value="伊勢錦"><option value="神の穂">
+                                <option value="吟おうみ"><option value="滋賀渡船6号"><option value="祝"><option value="京の輝き">
+                                <option value="兵庫北錦"><option value="辨慶"><option value="八反35号"><option value="千本錦">
+                                <option value="中生新千本"><option value="雄町"><option value="赤磐雄町"><option value="山田錦">
+                                <option value="さぬきよいまい"><option value="オオセト"><option value="松山三井"><option value="しずく媛">
+                                <option value="吟のさと"><option value="夢一献"><option value="山田錦"><option value="レイホウ">
+                                <option value="華錦"><option value="西海134号"><option value="吟の夢"><option value="風鳴子">
                             </datalist>
                         </div>
                         <div>
