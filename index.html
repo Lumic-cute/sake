@@ -277,6 +277,17 @@
                 </div>
             </div>
 
+
+            <!-- 產地收集牆 -->
+            <div class="washi-card rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-serif text-sm font-bold text-indigoSake"><i class="fa-solid fa-map-location-dot mr-1.5 text-goldAccent"></i>產地收集牆</h3>
+                    <span id="prefectureProgress" class="text-xs font-bold text-slate-500">已收集 0 / 47</span>
+                </div>
+                <div id="prefectureWall" class="space-y-2"></div>
+                <p class="text-[11px] text-slate-400">點亮起來的產地可篩選酒單，再點一次取消。</p>
+            </div>
+
             <!-- 搜尋與篩選區塊 -->
             <div class="washi-card rounded-2xl p-3.5 sm:p-4 space-y-2.5 sm:space-y-3">
                 <div class="relative">
@@ -290,7 +301,7 @@
                 </div>
 
                 <!-- 進階下拉篩選列 -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
                     <select id="filterType" onchange="renderSakeList()" class="bg-washi border border-stoneWarm rounded-xl px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-indigoSake">
                         <option value="">所有特定名稱／標示</option>
                         <option value="純米大吟釀">純米大吟釀</option>
@@ -326,16 +337,13 @@
                         <option value="rating">排序：評價最高優先</option>
                         <option value="oldest">排序：最早開瓶日期</option>
                     </select>
+
+                    <select id="viewMode" onchange="setListViewMode(this.value)" class="bg-washi border border-stoneWarm rounded-xl px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        <option value="list">檢視：列表</option>
+                        <option value="shelf">檢視：酒瓶架</option>
+                    </select>
                 </div>
 
-                <div class="flex items-center justify-end gap-1.5">
-                    <button type="button" id="listViewBtn" onclick="setListViewMode('list')" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigoSake text-white transition">
-                        <i class="fa-solid fa-list mr-1"></i>列表
-                    </button>
-                    <button type="button" id="shelfViewBtn" onclick="setListViewMode('shelf')" class="px-3 py-2 rounded-xl text-xs font-bold bg-washi border border-stoneWarm text-slate-600 transition">
-                        <i class="fa-solid fa-wine-bottle mr-1"></i>酒瓶架
-                    </button>
-                </div>
             </div>
 
             <!-- 載入中提示 -->
@@ -1622,21 +1630,67 @@
             renderSakeList();
         }
 
+
+        const PREFECTURE_REGIONS = [
+            ["北海道・東北", ["北海道", "青森縣", "岩手縣", "宮城縣", "秋田縣", "山形縣", "福島縣"]],
+            ["關東", ["茨城縣", "栃木縣", "群馬縣", "埼玉縣", "千葉縣", "東京都", "神奈川縣"]],
+            ["中部", ["新潟縣", "富山縣", "石川縣", "福井縣", "山梨縣", "長野縣", "岐阜縣", "靜岡縣", "愛知縣"]],
+            ["近畿", ["三重縣", "滋賀縣", "京都府", "大阪府", "兵庫縣", "奈良縣", "和歌山縣"]],
+            ["中國", ["鳥取縣", "島根縣", "岡山縣", "廣島縣", "山口縣"]],
+            ["四國", ["德島縣", "香川縣", "愛媛縣", "高知縣"]],
+            ["九州・沖繩", ["福岡縣", "佐賀縣", "長崎縣", "熊本縣", "大分縣", "宮崎縣", "鹿兒島縣", "沖繩縣"]]
+        ];
+        let selectedPrefecture = "";
+
+        function normalizePrefecture(value) {
+            const raw = String(value || "").trim();
+            if (!raw) return "";
+            const all = PREFECTURE_REGIONS.flatMap(([, list]) => list);
+            if (all.includes(raw)) return raw;
+            const base = raw.replace(/(都|道|府|縣)$/, "");
+            return all.find((name) => name.replace(/(都|道|府|縣)$/, "") === base) || "";
+        }
+
+        function togglePrefectureFilter(name) {
+            selectedPrefecture = selectedPrefecture === name ? "" : name;
+            renderSakeList();
+        }
+
+        function renderPrefectureWall() {
+            const wall = document.getElementById("prefectureWall");
+            const progress = document.getElementById("prefectureProgress");
+            if (!wall || !progress) return;
+            const counts = {};
+            sakeLogs.forEach((item) => {
+                const name = normalizePrefecture(item.prefecture);
+                if (name) counts[name] = (counts[name] || 0) + 1;
+            });
+            progress.textContent = `已收集 ${Object.keys(counts).length} / 47${selectedPrefecture ? ` · 篩選：${selectedPrefecture}` : ""}`;
+            wall.innerHTML = PREFECTURE_REGIONS.map(([region, list]) => `
+                <div class="flex items-start gap-2">
+                    <span class="text-[11px] font-bold text-slate-400 w-20 shrink-0 pt-1.5">${escapeHtml(region)}</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${list.map((name) => {
+                            const count = counts[name] || 0;
+                            const active = selectedPrefecture === name;
+                            return `<button type="button" ${count ? `onclick="togglePrefectureFilter('${name}')"` : "disabled"} class="px-2 py-1 rounded-full text-[11px] font-bold transition ${active ? "bg-goldAccent text-white" : count ? "bg-indigoSake text-white hover:bg-slate-800" : "bg-washi border border-stoneWarm text-slate-300 cursor-default"}">${escapeHtml(name.replace(/(都|道|府|縣)$/, ""))}${count ? ` ${count}` : ""}</button>`;
+                        }).join("")}
+                    </div>
+                </div>`).join("");
+        }
+
         let listViewMode = "list";
 
         function setListViewMode(mode) {
             listViewMode = mode === "shelf" ? "shelf" : "list";
-            const listBtn = document.getElementById("listViewBtn");
-            const shelfBtn = document.getElementById("shelfViewBtn");
-            if (listBtn && shelfBtn) {
-                listBtn.className = `px-3 py-2 rounded-xl text-xs font-bold transition ${listViewMode === "list" ? "bg-indigoSake text-white" : "bg-washi border border-stoneWarm text-slate-600"}`;
-                shelfBtn.className = `px-3 py-2 rounded-xl text-xs font-bold transition ${listViewMode === "shelf" ? "bg-indigoSake text-white" : "bg-washi border border-stoneWarm text-slate-600"}`;
-            }
+            const viewSelect = document.getElementById("viewMode");
+            if (viewSelect) viewSelect.value = listViewMode;
             renderSakeList();
         }
 
         function renderSakeList() {
             updateStatsDashboard();
+            renderPrefectureWall();
 
             const keyword = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
             const typeFilter = document.getElementById("filterType")?.value || "";
@@ -1647,6 +1701,7 @@
             if (clearBtn) clearBtn.classList.toggle("hidden", !keyword);
 
             let filtered = sakeLogs.filter((item) => {
+                if (selectedPrefecture && normalizePrefecture(item.prefecture) !== selectedPrefecture) return false;
                 if (typeFilter) {
                     const cls = normalizeClassification(item);
                     if (typeFilter.startsWith("tag:")) {
@@ -2297,6 +2352,7 @@
             openNewForm,
             openQuickForm,
             setListViewMode,
+            togglePrefectureFilter,
             renderSakeList,
             clearSearch,
             handleImageUpload,
