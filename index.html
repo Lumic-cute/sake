@@ -796,6 +796,8 @@
             getAuth,
             GoogleAuthProvider,
             signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
             setPersistence,
             browserLocalPersistence,
             signOut,
@@ -2262,7 +2264,22 @@
             try {
                 await setPersistence(auth, browserLocalPersistence);
                 const provider = new GoogleAuthProvider();
-                await signInWithPopup(auth, provider);
+                const isStandaloneApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+                if (isStandaloneApp) {
+                    // iPhone 主畫面 App 無法用彈出視窗登入，改跳轉到 Google 再跳回來
+                    showToast("正在前往 Google 登入…");
+                    await signInWithRedirect(auth, provider);
+                    return;
+                }
+                try {
+                    await signInWithPopup(auth, provider);
+                } catch (popupErr) {
+                    if (["auth/popup-blocked", "auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(popupErr.code)) {
+                        await signInWithRedirect(auth, provider);
+                        return;
+                    }
+                    throw popupErr;
+                }
                 showToast("Google 帳號登入成功，已切換為雲端同步！");
             } catch (err) {
                 console.error("Google Sign-In Error:", err);
@@ -2325,6 +2342,14 @@
                 const app = initializeApp(defaultFirebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
+
+                // App 全螢幕模式用跳轉登入，回到 App 後在這裡接收結果
+                getRedirectResult(auth).then((result) => {
+                    if (result?.user) showToast("Google 帳號登入成功，已切換為雲端同步！");
+                }).catch((err) => {
+                    console.error("Google Redirect Sign-In Error:", err);
+                    showToast(`登入失敗：${err.message}`, true);
+                });
 
                 onAuthStateChanged(auth, async (user) => {
                     currentUser = user;
