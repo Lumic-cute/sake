@@ -213,6 +213,9 @@
                     <button type="button" onclick="switchView('list')" id="navListBtn" class="min-h-[38px] px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-indigoSake shadow transition">
                         <i class="fa-solid fa-book-open mr-1"></i>酒單 (<span id="sakeCountBadge">0</span>)
                     </button>
+                    <button type="button" onclick="openQuickForm()" id="navQuickBtn" class="min-h-[38px] px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/90 text-indigoSake shadow transition">
+                        <i class="fa-solid fa-bolt mr-1"></i>快速記錄
+                    </button>
                     <button type="button" onclick="openNewForm()" id="navAddBtn" class="min-h-[38px] px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-goldAccent hover:bg-amber-600 text-white shadow transition">
                         <i class="fa-solid fa-plus mr-1"></i>新增品飲
                     </button>
@@ -323,6 +326,15 @@
                         <option value="rating">排序：評價最高優先</option>
                         <option value="oldest">排序：最早開瓶日期</option>
                     </select>
+                </div>
+
+                <div class="flex items-center justify-end gap-1.5">
+                    <button type="button" id="listViewBtn" onclick="setListViewMode('list')" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigoSake text-white transition">
+                        <i class="fa-solid fa-list mr-1"></i>列表
+                    </button>
+                    <button type="button" id="shelfViewBtn" onclick="setListViewMode('shelf')" class="px-3 py-2 rounded-xl text-xs font-bold bg-washi border border-stoneWarm text-slate-600 transition">
+                        <i class="fa-solid fa-wine-bottle mr-1"></i>酒瓶架
+                    </button>
                 </div>
             </div>
 
@@ -446,7 +458,14 @@
                     </div>
 
 
-                    <div>
+                    <div id="quickNoteWrap" class="hidden">
+                        <label class="block text-xs font-bold text-sumi mb-1.5">一句話心得</label>
+                        <textarea id="quickNote" rows="2" placeholder="例如：哈密瓜香很明顯，尾韻乾淨，想再喝"
+                            class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake"></textarea>
+                        <p class="text-[11px] text-slate-400 mt-1.5">快速記錄先存照片、酒名、酒造、星等和一句話，之後再補完整資料。</p>
+                    </div>
+
+                    <div data-quick-hide>
                         <label class="block text-xs font-bold text-sumi mb-1.5">製法／狀態標示（可複選）</label>
                         <div class="flex flex-wrap gap-1.5">
                             <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="生酒" class="accent-indigoSake">生酒</label>
@@ -465,7 +484,7 @@
                     </div>
 
                     <!-- 清酒專業規格 -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 pt-1">
+                    <div data-quick-hide class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 pt-1">
                         <div>
                             <label class="block text-xs font-bold text-sumi mb-1.5">產地（都道府縣）</label>
                             <input type="text" id="prefecture" list="prefectureList" placeholder="例如：山口縣、山形縣、新潟縣"
@@ -499,7 +518,7 @@
 
 
                     <!-- 進階規格與購買資訊（全部選填，不知道留空白） -->
-                    <div class="border border-stoneWarm rounded-2xl p-3.5 sm:p-4 space-y-3.5 bg-washi/60">
+                    <div data-quick-hide class="border border-stoneWarm rounded-2xl p-3.5 sm:p-4 space-y-3.5 bg-washi/60">
                         <div>
                             <h3 class="font-serif text-sm font-bold text-indigoSake">進階規格與購買資訊</h3>
                             <p class="text-[11px] text-slate-400 mt-0.5">全部選填，不知道就留空白，不要猜。酵母、胺基酸度之後可由 AI 查詢並附來源待確認。</p>
@@ -568,7 +587,7 @@
                     </div>
 
                     <!-- 適飲溫度快選標籤 -->
-                    <div>
+                    <div data-quick-hide>
                         <label class="block text-xs font-bold text-sumi mb-1.5">品飲溫度</label>
                         <div id="tempChipsContainer" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                             <button type="button" onclick="selectTempChip(this, '雪冷え (5°C)')" class="temp-chip px-3 py-2 rounded-xl text-xs border border-stoneWarm bg-washi text-slate-600 hover:border-indigoSake transition text-center">❄️ 雪冷え (5°C)</button>
@@ -582,7 +601,7 @@
                     </div>
 
                     <!-- 感官品飲細節與五維雷達圖 -->
-                    <div class="border-t border-stoneWarm pt-4 space-y-4">
+                    <div data-quick-hide class="border-t border-stoneWarm pt-4 space-y-4">
                         <h3 class="font-serif text-sm font-bold text-indigoSake flex items-center space-x-1.5">
                             <i class="fa-solid fa-chart-pie text-goldAccent"></i>
                             <span>五維風味光譜與感官筆記</span>
@@ -1308,10 +1327,22 @@
         }
 
         // ==================== 8. 表單開啟、重置、儲存與編輯 ====================
+        let isQuickRecordMode = false;
+
+        function setQuickRecordMode(enabled) {
+            isQuickRecordMode = enabled;
+            document.querySelectorAll("[data-quick-hide]").forEach((el) => el.classList.toggle("hidden", enabled));
+            document.getElementById("quickNoteWrap")?.classList.toggle("hidden", !enabled);
+            if (enabled) document.getElementById("formTitle").textContent = "快速記錄";
+        }
+
         function resetForm() {
             document.getElementById("sakeForm").reset();
             document.getElementById("editDocId").value = "";
             document.getElementById("formTitle").textContent = "新增清酒品飲紀錄";
+            setQuickRecordMode(false);
+            const quickNote = document.getElementById("quickNote");
+            if (quickNote) quickNote.value = "";
             document.getElementById("openDate").value = todayLocalDateString();
             renderStarSelector(0);
             syncTempChipByText("花冷え (10°C)");
@@ -1333,6 +1364,12 @@
 
         function openNewForm() {
             resetForm();
+            switchView("form");
+        }
+
+        function openQuickForm() {
+            resetForm();
+            setQuickRecordMode(true);
             switchView("form");
         }
 
@@ -1481,7 +1518,8 @@
                     flavor: document.getElementById("flavor").value.trim(),
                     mouthfeel: document.getElementById("mouthfeel").value.trim(),
                     taste: document.getElementById("taste").value.trim(),
-                    notes: document.getElementById("notes").value.trim(),
+                    notes: isQuickRecordMode ? document.getElementById("quickNote").value.trim() : document.getElementById("notes").value.trim(),
+                    needsCompletion: isQuickRecordMode,
                     radar: {
                         aroma: getRadarInputVal("radarAroma"),
                         sweetness: getRadarInputVal("radarSweetness"),
@@ -1584,6 +1622,19 @@
             renderSakeList();
         }
 
+        let listViewMode = "list";
+
+        function setListViewMode(mode) {
+            listViewMode = mode === "shelf" ? "shelf" : "list";
+            const listBtn = document.getElementById("listViewBtn");
+            const shelfBtn = document.getElementById("shelfViewBtn");
+            if (listBtn && shelfBtn) {
+                listBtn.className = `px-3 py-2 rounded-xl text-xs font-bold transition ${listViewMode === "list" ? "bg-indigoSake text-white" : "bg-washi border border-stoneWarm text-slate-600"}`;
+                shelfBtn.className = `px-3 py-2 rounded-xl text-xs font-bold transition ${listViewMode === "shelf" ? "bg-indigoSake text-white" : "bg-washi border border-stoneWarm text-slate-600"}`;
+            }
+            renderSakeList();
+        }
+
         function renderSakeList() {
             updateStatsDashboard();
 
@@ -1606,7 +1657,7 @@
                 if (keyword) {
                     const haystack = [
                         item.sakeName, item.brewery, item.sakeType, (item.productionTags || []).join(" "), item.prefecture,
-                        item.riceType, item.alcoholContent, item.yeast, item.purchasePlace, item.occasion, item.foodPairing, item.repurchase, item.flavor, item.mouthfeel, item.taste, item.notes
+                        item.riceType, item.alcoholContent, item.needsCompletion ? "待補完" : "", item.yeast, item.purchasePlace, item.occasion, item.foodPairing, item.repurchase, item.flavor, item.mouthfeel, item.taste, item.notes
                     ].join(" ").toLowerCase();
                     if (!haystack.includes(keyword)) return false;
                 }
@@ -1634,7 +1685,25 @@
             }
 
             emptyState.classList.add("hidden");
+            grid.className = listViewMode === "shelf"
+                ? "grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"
+                : "grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4";
             grid.innerHTML = filtered.map((item) => {
+                if (listViewMode === "shelf") {
+                    const shelfCover = (Array.isArray(item.images) && item.images[0]) || item.image || "";
+                    return `
+                    <article onclick="openDetailModal('${escapeHtml(item.id)}')" class="washi-card rounded-2xl p-2.5 cursor-pointer hover:border-indigoSake/40 hover:shadow-md transition active:scale-[0.99] text-center">
+                        <div class="aspect-[3/4] rounded-xl overflow-hidden bg-stoneWarm/50 border border-stoneWarm flex items-center justify-center">
+                            ${shelfCover
+                                ? `<img src="${shelfCover}" alt="${escapeHtml(item.sakeName)}" class="w-full h-full object-cover">`
+                                : `<div class="px-2 text-indigoSake/50"><i class="fa-solid fa-wine-bottle text-3xl block mb-1"></i><span class="text-[10px] font-bold break-words">${escapeHtml(item.sakeName || "清酒")}</span></div>`
+                            }
+                        </div>
+                        <h3 class="font-serif font-bold text-xs text-sumi truncate mt-2">${escapeHtml(item.sakeName)}</h3>
+                        <p class="text-[11px] text-amber-500 tracking-tighter">${formatStars(item.rating)}</p>
+                        ${item.needsCompletion ? `<span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold rounded-md bg-amber-100 text-amber-700">待補完</span>` : ""}
+                    </article>`;
+                }
                 const cover = (Array.isArray(item.images) && item.images[0]) || item.image || "";
                 const stars = formatStars(item.rating);
                 const metaTags = [...normalizeClassification(item).productionTags, item.prefecture, item.riceType, item.polishingRatio, item.alcoholContent ? `酒精度 ${item.alcoholContent}` : ""].filter(Boolean);
@@ -1650,7 +1719,7 @@
                     <div class="flex-1 min-w-0 flex flex-col justify-between">
                         <div class="space-y-1">
                             <div class="flex items-start justify-between gap-2">
-                                <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-md bg-indigoSake/10 text-indigoSake">${escapeHtml(normalizeClassification(item).sakeType || "清酒")}</span>
+                                <span class="inline-flex flex-wrap gap-1"><span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-md bg-indigoSake/10 text-indigoSake">${escapeHtml(normalizeClassification(item).sakeType || "清酒")}</span>${item.needsCompletion ? `<span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-md bg-amber-100 text-amber-700">待補完</span>` : ""}</span>
                                 <span class="text-xs text-amber-500 tracking-tighter shrink-0">${stars}</span>
                             </div>
                             <h3 class="font-serif font-bold text-base text-sumi truncate">${escapeHtml(item.sakeName)}</h3>
@@ -1698,7 +1767,7 @@
             content.innerHTML = `
                 <div class="flex items-start justify-between gap-3 border-b border-stoneWarm pb-3">
                     <div class="min-w-0">
-                        <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-md bg-indigoSake/10 text-indigoSake mb-1">${escapeHtml([normalizeClassification(log).sakeType, ...normalizeClassification(log).productionTags].filter(Boolean).join(" · ") || "清酒")}</span>
+                        <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-md bg-indigoSake/10 text-indigoSake mb-1">${escapeHtml([normalizeClassification(log).sakeType, ...normalizeClassification(log).productionTags].filter(Boolean).join(" · ") || "清酒")}</span>${log.needsCompletion ? `<span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-md bg-amber-100 text-amber-700 mb-1 ml-1">待補完</span>` : ""}
                         <h3 class="font-serif text-xl font-bold text-sumi break-words">${escapeHtml(log.sakeName)}</h3>
                         <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(log.brewery)} · ${escapeHtml(log.openDate || "")}</p>
                     </div>
@@ -2226,6 +2295,8 @@
             importBackupJson,
             switchView,
             openNewForm,
+            openQuickForm,
+            setListViewMode,
             renderSakeList,
             clearSearch,
             handleImageUpload,
