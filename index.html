@@ -4,14 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>清酒品飲手帳 | Sake Tasting Log</title>
-    <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#1b2a4a">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="清酒手帳">
-    <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
-    <link rel="icon" type="image/png" href="icon-512.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
@@ -220,9 +212,6 @@
                 <div class="flex items-center space-x-1.5 w-full sm:w-auto justify-end">
                     <button type="button" onclick="switchView('list')" id="navListBtn" class="min-h-[38px] px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-indigoSake shadow transition">
                         <i class="fa-solid fa-book-open mr-1"></i>酒單 (<span id="sakeCountBadge">0</span>)
-                    </button>
-                    <button type="button" onclick="installApp()" id="installAppBtn" class="hidden min-h-[38px] px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/90 text-indigoSake shadow transition">
-                        <i class="fa-solid fa-download mr-1"></i>加到主畫面
                     </button>
                     <button type="button" onclick="openQuickForm()" id="navQuickBtn" class="min-h-[38px] px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/90 text-indigoSake shadow transition">
                         <i class="fa-solid fa-bolt mr-1"></i>快速記錄
@@ -2430,34 +2419,6 @@
             }
         });
 
-// ==================== PWA：加到主畫面 ====================
-        let deferredInstallPrompt = null;
-        window.addEventListener("beforeinstallprompt", (event) => {
-            event.preventDefault();
-            deferredInstallPrompt = event;
-            document.getElementById("installAppBtn")?.classList.remove("hidden");
-        });
-        window.addEventListener("appinstalled", () => {
-            deferredInstallPrompt = null;
-            document.getElementById("installAppBtn")?.classList.add("hidden");
-            showToast("已加到主畫面，之後點圖示就能開啟");
-        });
-        async function installApp() {
-            if (!deferredInstallPrompt) {
-                showToast("請用瀏覽器選單的「加入主畫面」安裝", true);
-                return;
-            }
-            deferredInstallPrompt.prompt();
-            await deferredInstallPrompt.userChoice.catch(() => null);
-            deferredInstallPrompt = null;
-            document.getElementById("installAppBtn")?.classList.add("hidden");
-        }
-        if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("sw.js").catch(() => {});
-            });
-        }
-
         Object.assign(window, {
             applyAiRecognitionResult,
             copyCurrentUrl,
@@ -2473,7 +2434,6 @@
 
             openNewForm,
             openQuickForm,
-            installApp,
             setListViewMode,
             togglePrefectureFilter,
             renderSakeList,
