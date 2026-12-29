@@ -376,7 +376,7 @@
                 <div class="flex items-center justify-between border-b border-stoneWarm pb-3.5 sm:pb-4">
                     <div>
                         <h2 id="formTitle" class="font-serif text-lg sm:text-xl font-bold text-indigoSake">新增清酒品飲紀錄</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">上傳酒標照片可保存封面；AI 自動解析調整中，目前請手動填寫</p>
+                        <p class="text-xs text-slate-500 mt-0.5">上傳酒標照片後可 AI 辨識預填，推測欄位請再確認</p>
                     </div>
                     <button type="button" onclick="switchView('list')" class="text-slate-400 hover:text-sumi p-2.5 -mr-2">
                         <i class="fa-solid fa-xmark text-xl"></i>
@@ -389,10 +389,10 @@
                         <div class="space-y-1">
                             <div class="flex items-center space-x-2 text-indigoSake font-bold text-sm">
                                 <i class="fa-solid fa-wand-magic-sparkles text-goldAccent"></i>
-                                <span>酒標照片（AI 辨識調整中）</span>
+                                <span>酒標照片與 AI 辨識</span>
                             </div>
                             <p class="text-xs text-slate-500 leading-relaxed">
-                                點擊下方按鈕可拍照或從相簿一次選取多張照片（正面酒標＋背標規格，最多 4 張）。AI 辨識改走後端前，請先手動填寫表單。
+                                點擊下方按鈕可拍照或從相簿一次選取多張照片（正面酒標＋背標規格，最多 4 張）。登入後可 AI 辨識預填；照片會送至辨識服務，請勿拍到私人文件。
                             </p>
                         </div>
 
@@ -405,7 +405,7 @@
                             <button type="button" id="aiRecognizeBtn" onclick="recognizeSakeLabel()" disabled
                                 class="min-h-[42px] px-3.5 py-2.5 bg-indigoSake disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-medium shadow-sm transition inline-flex items-center justify-center">
                                 <i class="fa-solid fa-sparkles mr-1.5"></i>
-                                <span id="aiBtnText">辨識服務調整中</span>
+                                <span id="aiBtnText">AI 辨識酒標</span>
                             </button>
                         </div>
                     </div>
@@ -1215,7 +1215,7 @@
                 return;
             }
 
-            aiBtn.disabled = true; // 後端辨識接好前保持停用
+            aiBtn.disabled = !AI_RECOGNITION_ENDPOINT;
             grid.innerHTML = uploadedImages.map((src, idx) => `
                 <div class="relative group rounded-xl overflow-hidden border ${idx === 0 ? "border-goldAccent ring-2 ring-goldAccent/30" : "border-stoneWarm"} bg-white aspect-square">
                     <img src="${src}" alt="酒標照片 ${idx + 1}" class="w-full h-full object-cover">
@@ -1243,7 +1243,9 @@
             showToast("已更換酒單封面照片");
         }
 
-        // ==================== 7. AI 酒標辨識（後端代理接好後啟用） ====================
+        // ==================== 7. AI 酒標辨識（後端代理） ====================
+        // 部署 Cloudflare Worker 後，把網址填在這裡，例如 "https://sake-ai.你的帳號.workers.dev"
+        const AI_RECOGNITION_ENDPOINT = "https://sake-ai.aa6171534.workers.dev";
         const AI_FACT_FIELDS = ["sakeName", "brewery", "sakeType", "prefecture", "riceType", "polishingRatio", "alcoholContent", "servingTemp", "sakeMeterValue", "acidityValue", "aminoAcidValue", "yeast", "productionYearMonth", "volume"];
         let aiLookupSources = {};
         let aiInferredFields = new Set();
@@ -1305,8 +1307,39 @@
         }
 
         async function recognizeSakeLabel() {
-            showToast("AI 辨識服務調整中：金鑰已自前端移除，待後端代理接好後再啟用。目前可先手動填寫並儲存。", true);
-            return;
+            if (!AI_RECOGNITION_ENDPOINT) {
+                showToast("AI 辨識後端尚未設定，目前可先手動填寫並儲存。", true);
+                return;
+            }
+            if (!currentUser) {
+                showToast("請先登入 Google 帳號再使用 AI 辨識", true);
+                return;
+            }
+            if (!uploadedImages.length) {
+                showToast("請先上傳酒標照片", true);
+                return;
+            }
+            const aiBtn = document.getElementById("aiRecognizeBtn");
+            const aiBtnText = document.getElementById("aiBtnText");
+            aiBtn.disabled = true;
+            aiBtnText.textContent = "辨識中...";
+            try {
+                const token = await currentUser.getIdToken();
+                const response = await fetch(AI_RECOGNITION_ENDPOINT, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+                    body: JSON.stringify({ images: uploadedImages.slice(0, 4) })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.error || "辨識服務暫時無法使用");
+                applyAiRecognitionResult(data);
+                showToast("AI 辨識完成，請確認預填欄位");
+            } catch (error) {
+                showToast(error.message || "AI 辨識失敗，請稍後再試", true);
+            } finally {
+                aiBtn.disabled = !uploadedImages.length;
+                aiBtnText.textContent = "AI 辨識酒標";
+            }
         }
 
         // ==================== 分類拆分工具 ====================
