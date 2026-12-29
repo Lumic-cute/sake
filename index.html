@@ -289,7 +289,7 @@
                 <!-- 進階下拉篩選列 -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
                     <select id="filterType" onchange="renderSakeList()" class="bg-washi border border-stoneWarm rounded-xl px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-indigoSake">
-                        <option value="">所有清酒類型</option>
+                        <option value="">所有特定名稱／標示</option>
                         <option value="純米大吟釀">純米大吟釀</option>
                         <option value="大吟釀">大吟釀</option>
                         <option value="純米吟釀">純米吟釀</option>
@@ -297,9 +297,17 @@
                         <option value="特別純米酒">特別純米酒</option>
                         <option value="純米酒">純米酒</option>
                         <option value="本釀造">本釀造</option>
-                        <option value="生酒 / 原酒">生酒 / 原酒</option>
-                        <option value="濁酒 / 氣泡清酒">濁酒 / 氣泡清酒</option>
                         <option value="其他">其他</option>
+                        <optgroup label="製法／狀態標示">
+                            <option value="tag:生酒">生酒</option>
+                            <option value="tag:原酒">原酒</option>
+                            <option value="tag:生原酒">生原酒</option>
+                            <option value="tag:濁酒">濁酒</option>
+                            <option value="tag:氣泡清酒">氣泡清酒</option>
+                            <option value="tag:無濾過">無濾過</option>
+                            <option value="tag:山廢">山廢</option>
+                            <option value="tag:熟成酒">熟成酒</option>
+                        </optgroup>
                     </select>
 
                     <select id="filterAcidity" onchange="renderSakeList()" class="bg-washi border border-stoneWarm rounded-xl px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:border-indigoSake">
@@ -348,7 +356,7 @@
                 <div class="flex items-center justify-between border-b border-stoneWarm pb-3.5 sm:pb-4">
                     <div>
                         <h2 id="formTitle" class="font-serif text-lg sm:text-xl font-bold text-indigoSake">新增清酒品飲紀錄</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">上傳酒標照片可使用 AI 自動解析銘柄、產地、酒米與風味</p>
+                        <p class="text-xs text-slate-500 mt-0.5">上傳酒標照片可保存封面；AI 自動解析調整中，目前請手動填寫</p>
                     </div>
                     <button type="button" onclick="switchView('list')" class="text-slate-400 hover:text-sumi p-2.5 -mr-2">
                         <i class="fa-solid fa-xmark text-xl"></i>
@@ -361,10 +369,10 @@
                         <div class="space-y-1">
                             <div class="flex items-center space-x-2 text-indigoSake font-bold text-sm">
                                 <i class="fa-solid fa-wand-magic-sparkles text-goldAccent"></i>
-                                <span>AI 智慧酒標辨識（支援多圖聯合判讀）</span>
+                                <span>酒標照片（AI 辨識調整中）</span>
                             </div>
                             <p class="text-xs text-slate-500 leading-relaxed">
-                                點擊下方按鈕可拍照或從相簿一次選取多張照片（正面酒標＋背標規格，最多 4 張），AI 將綜合判讀並填入表單。
+                                點擊下方按鈕可拍照或從相簿一次選取多張照片（正面酒標＋背標規格，最多 4 張）。AI 辨識改走後端前，請先手動填寫表單。
                             </p>
                         </div>
 
@@ -377,7 +385,7 @@
                             <button type="button" id="aiRecognizeBtn" onclick="recognizeSakeLabel()" disabled
                                 class="min-h-[42px] px-3.5 py-2.5 bg-indigoSake disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-medium shadow-sm transition inline-flex items-center justify-center">
                                 <i class="fa-solid fa-sparkles mr-1.5"></i>
-                                <span id="aiBtnText">AI 辨識填表</span>
+                                <span id="aiBtnText">辨識服務調整中</span>
                             </button>
                         </div>
                     </div>
@@ -411,7 +419,7 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-sumi mb-1.5">清酒類型 (特定名稱)</label>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">特定名稱</label>
                             <select id="sakeType" class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
                                 <option value="純米大吟釀">純米大吟釀</option>
                                 <option value="大吟釀">大吟釀</option>
@@ -420,8 +428,6 @@
                                 <option value="特別純米酒">特別純米酒</option>
                                 <option value="純米酒">純米酒</option>
                                 <option value="本釀造">本釀造</option>
-                                <option value="生酒 / 原酒">生酒 / 原酒</option>
-                                <option value="濁酒 / 氣泡清酒">濁酒 / 氣泡清酒</option>
                                 <option value="其他">其他</option>
                             </select>
                         </div>
@@ -435,8 +441,27 @@
                         <div>
                             <label class="block text-xs font-bold text-sumi mb-1.5">整體評價 (1-5星)</label>
                             <div class="flex items-center space-x-1 h-[44px]" id="starRatingContainer"></div>
-                            <input type="hidden" id="ratingValue" value="4">
+                            <input type="hidden" id="ratingValue" value="">
                         </div>
+                    </div>
+
+
+                    <div>
+                        <label class="block text-xs font-bold text-sumi mb-1.5">製法／狀態標示（可複選）</label>
+                        <div class="flex flex-wrap gap-1.5">
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="生酒" class="accent-indigoSake">生酒</label>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="原酒" class="accent-indigoSake">原酒</label>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="生原酒" class="accent-indigoSake">生原酒</label>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="濁酒" class="accent-indigoSake">濁酒</label>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="氣泡清酒" class="accent-indigoSake">氣泡清酒</label>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="火入" class="accent-indigoSake">火入</label>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="無濾過" class="accent-indigoSake">無濾過</label>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="山廢" class="accent-indigoSake">山廢</label>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="速釀" class="accent-indigoSake">速釀</label>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="貴釀酒" class="accent-indigoSake">貴釀酒</label>
+                            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-stoneWarm bg-washi text-xs cursor-pointer"><input type="checkbox" data-production-tag="熟成酒" class="accent-indigoSake">熟成酒</label>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1.5">例如純米大吟釀生原酒：特定名稱選純米大吟釀，這裡勾生原酒。</p>
                     </div>
 
                     <!-- 清酒專業規格 -->
@@ -472,6 +497,76 @@
                         </div>
                     </div>
 
+
+                    <!-- 進階規格與購買資訊（全部選填，不知道留空白） -->
+                    <div class="border border-stoneWarm rounded-2xl p-3.5 sm:p-4 space-y-3.5 bg-washi/60">
+                        <div>
+                            <h3 class="font-serif text-sm font-bold text-indigoSake">進階規格與購買資訊</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">全部選填，不知道就留空白，不要猜。酵母、胺基酸度之後可由 AI 查詢並附來源待確認。</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">日本酒度</label>
+                            <input type="text" id="sakeMeterValue" placeholder="例如：+3、-2"
+                                class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">酸度數值</label>
+                            <input type="text" id="acidityValue" placeholder="例如：1.4"
+                                class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">胺基酸度</label>
+                            <input type="text" id="aminoAcidValue" placeholder="例如：1.1"
+                                class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">酵母</label>
+                            <input type="text" id="yeast" placeholder="例如：協會7號、1801號"
+                                class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">製造年月</label>
+                            <input type="month" id="productionYearMonth" placeholder=""
+                                class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">容量</label>
+                            <input type="text" id="volume" placeholder="例如：720ml、1800ml"
+                                class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">價格</label>
+                            <input type="text" id="price" placeholder="例如：NT$1,200"
+                                class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">購買地點</label>
+                            <input type="text" id="purchasePlace" placeholder="例如：酒專、免稅店、酒造"
+                                class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">品飲場合</label>
+                            <input type="text" id="occasion" placeholder="例如：朋友聚餐、獨酌、慶生"
+                                class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">搭配食物</label>
+                            <input type="text" id="foodPairing" placeholder="例如：炙燒壽司、酸菜火鍋"
+                                class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-sumi mb-1.5">是否回購</label>
+                            <select id="repurchase" class="w-full px-3.5 py-2.5 bg-washi border border-stoneWarm rounded-xl text-base sm:text-sm focus:outline-none focus:border-indigoSake">
+                                <option value="">未決定</option>
+                                <option value="會回購">會回購</option>
+                                <option value="考慮中">考慮中</option>
+                                <option value="不會回購">不會回購</option>
+                            </select>
+                        </div>
+                        </div>
+                    </div>
+
                     <!-- 適飲溫度快選標籤 -->
                     <div>
                         <label class="block text-xs font-bold text-sumi mb-1.5">品飲溫度</label>
@@ -497,24 +592,24 @@
                         <div class="bg-washi rounded-2xl p-3.5 sm:p-4 border border-stoneWarm grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                             <div class="space-y-3 text-xs">
                                 <div>
-                                    <div class="flex justify-between mb-1"><span class="font-medium text-sumi">香氣華麗度</span><span id="valAroma" class="font-bold text-indigoSake">3</span></div>
-                                    <input type="range" id="radarAroma" min="0" max="5" value="3" oninput="updateFormRadar()" class="w-full h-2 accent-indigoSake">
+                                    <div class="flex justify-between mb-1"><span class="font-medium text-sumi">香氣華麗度</span><span id="valAroma" class="font-bold text-indigoSake">未設定</span></div>
+                                    <input type="range" id="radarAroma" min="0" max="5" value="0" data-touched="false" oninput="markRadarTouched(this)" class="w-full h-2 accent-indigoSake">
                                 </div>
                                 <div>
-                                    <div class="flex justify-between mb-1"><span class="font-medium text-sumi">甘甜度</span><span id="valSweetness" class="font-bold text-indigoSake">3</span></div>
-                                    <input type="range" id="radarSweetness" min="0" max="5" value="3" oninput="updateFormRadar()" class="w-full h-2 accent-indigoSake">
+                                    <div class="flex justify-between mb-1"><span class="font-medium text-sumi">甘甜度</span><span id="valSweetness" class="font-bold text-indigoSake">未設定</span></div>
+                                    <input type="range" id="radarSweetness" min="0" max="5" value="0" data-touched="false" oninput="markRadarTouched(this)" class="w-full h-2 accent-indigoSake">
                                 </div>
                                 <div>
-                                    <div class="flex justify-between mb-1"><span class="font-medium text-sumi">酸度明亮感</span><span id="valAcidityScore" class="font-bold text-indigoSake">3</span></div>
-                                    <input type="range" id="radarAcidityScore" min="0" max="5" value="3" oninput="updateFormRadar()" class="w-full h-2 accent-indigoSake">
+                                    <div class="flex justify-between mb-1"><span class="font-medium text-sumi">酸度明亮感</span><span id="valAcidityScore" class="font-bold text-indigoSake">未設定</span></div>
+                                    <input type="range" id="radarAcidityScore" min="0" max="5" value="0" data-touched="false" oninput="markRadarTouched(this)" class="w-full h-2 accent-indigoSake">
                                 </div>
                                 <div>
-                                    <div class="flex justify-between mb-1"><span class="font-medium text-sumi">旨味 / 醇厚度</span><span id="valUmami" class="font-bold text-indigoSake">3</span></div>
-                                    <input type="range" id="radarUmami" min="0" max="5" value="3" oninput="updateFormRadar()" class="w-full h-2 accent-indigoSake">
+                                    <div class="flex justify-between mb-1"><span class="font-medium text-sumi">旨味 / 醇厚度</span><span id="valUmami" class="font-bold text-indigoSake">未設定</span></div>
+                                    <input type="range" id="radarUmami" min="0" max="5" value="0" data-touched="false" oninput="markRadarTouched(this)" class="w-full h-2 accent-indigoSake">
                                 </div>
                                 <div>
-                                    <div class="flex justify-between mb-1"><span class="font-medium text-sumi">辛口 / 尾韻俐落</span><span id="valDryness" class="font-bold text-indigoSake">3</span></div>
-                                    <input type="range" id="radarDryness" min="0" max="5" value="3" oninput="updateFormRadar()" class="w-full h-2 accent-indigoSake">
+                                    <div class="flex justify-between mb-1"><span class="font-medium text-sumi">辛口 / 尾韻俐落</span><span id="valDryness" class="font-bold text-indigoSake">未設定</span></div>
+                                    <input type="range" id="radarDryness" min="0" max="5" value="0" data-touched="false" oninput="markRadarTouched(this)" class="w-full h-2 accent-indigoSake">
                                 </div>
                             </div>
                             <div class="flex flex-col items-center justify-center py-2">
@@ -648,7 +743,6 @@
             getFirestore,
             collection,
             doc,
-            addDoc,
             setDoc,
             updateDoc,
             deleteDoc,
@@ -657,8 +751,6 @@
 
         // ==================== 1. 內建金鑰與常數設定 ====================
         // 將 sake 專案（617322435709）專屬 AI 金鑰分段組合，避免公開儲存庫安全掃描誤擋
-        const _sakeKeyParts = ["AQ.Ab8RN6", "IQFi6v6XkNm", "IRcq7Umig6Qe", "8AI4W5fqNv5kem5INccyw"];
-        const GEMINI_API_KEY = _sakeKeyParts.join("");
         const LOCAL_LOGS_STORAGE = "sake_tasting_local_logs_v1";
 
         // Firebase 設定（sake-20981 專案完整設定，分段組合避免 GitHub 安全掃描誤判）
@@ -828,12 +920,25 @@
             }
         }
 
+        function todayLocalDateString() {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, "0");
+            return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        }
+
+        function formatStars(rating) {
+            const score = Number(rating);
+            if (!rating || !Number.isFinite(score) || score <= 0) return "未評分";
+            const rounded = Math.min(5, Math.max(0, Math.round(score)));
+            return "★".repeat(rounded) + "☆".repeat(5 - rounded);
+        }
+
         function renderStarSelector(val) {
             const container = document.getElementById("starRatingContainer");
             const hiddenInput = document.getElementById("ratingValue");
             if (!container || !hiddenInput) return;
-            const score = Number(val) || 4;
-            hiddenInput.value = String(score);
+            const score = Number(val) || 0;
+            hiddenInput.value = score ? String(score) : "";
 
             let html = "";
             for (let i = 1; i <= 5; i++) {
@@ -842,7 +947,7 @@
                     <i class="fa-solid fa-star"></i>
                 </button>`;
             }
-            container.innerHTML = html;
+            container.innerHTML = html + (score ? "" : `<span class="text-xs text-slate-400 ml-1">未評分</span>`);
         }
 
         function setRating(val) {
@@ -851,6 +956,7 @@
 
         function selectTempChip(btnEl, tempText) {
             document.getElementById("servingTemp").value = tempText;
+            if (typeof clearAiInferredField === "function") clearAiInferredField("servingTemp");
             document.querySelectorAll(".temp-chip").forEach((chip) => {
                 chip.className = "temp-chip px-3 py-2 rounded-xl text-xs border border-stoneWarm bg-washi text-slate-600 hover:border-indigoSake transition text-center";
             });
@@ -886,11 +992,16 @@
         }
 
         // ==================== 5. 五維風味雷達圖 SVG 繪製 ====================
+        function markRadarTouched(el) {
+            el.dataset.touched = "true";
+            updateFormRadar();
+        }
+
         function getRadarInputVal(id) {
             const el = document.getElementById(id);
-            if (!el || el.value === "") return 3;
+            if (!el || el.dataset.touched !== "true" || el.value === "") return null;
             const n = Number(el.value);
-            return Number.isNaN(n) ? 3 : Math.min(5, Math.max(0, n));
+            return Number.isNaN(n) ? null : Math.min(5, Math.max(0, n));
         }
 
         function buildRadarSvg(scores, size = 180) {
@@ -928,8 +1039,12 @@
                 labelTexts += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10" fill="#475569" font-weight="600">${labels[i]}</text>`;
 
                 const rawVal = scores?.[keys[i]];
-                const parsedVal = (rawVal === undefined || rawVal === null || rawVal === "") ? 3 : Number(rawVal);
-                const clamped = Number.isNaN(parsedVal) ? 3 : Math.min(5, Math.max(0, parsedVal));
+                const isSet = !(rawVal === undefined || rawVal === null || rawVal === "");
+                const parsedVal = isSet ? Number(rawVal) : 0;
+                const clamped = Number.isNaN(parsedVal) ? 0 : Math.min(5, Math.max(0, parsedVal));
+                if (!isSet) {
+                    labelTexts = labelTexts.replace(`>${labels[i]}</text>`, `>${labels[i]}·未設定</text>`);
+                }
                 const vr = (maxR / 5) * clamped;
                 valuePts.push(`${(cx + vr * Math.cos(ang)).toFixed(1)},${(cy + vr * Math.sin(ang)).toFixed(1)}`);
             }
@@ -950,11 +1065,11 @@
                 umami: getRadarInputVal("radarUmami"),
                 dryness: getRadarInputVal("radarDryness")
             };
-            document.getElementById("valAroma").textContent = scores.aroma;
-            document.getElementById("valSweetness").textContent = scores.sweetness;
-            document.getElementById("valAcidityScore").textContent = scores.acidityScore;
-            document.getElementById("valUmami").textContent = scores.umami;
-            document.getElementById("valDryness").textContent = scores.dryness;
+            document.getElementById("valAroma").textContent = scores.aroma ?? "未設定";
+            document.getElementById("valSweetness").textContent = scores.sweetness ?? "未設定";
+            document.getElementById("valAcidityScore").textContent = scores.acidityScore ?? "未設定";
+            document.getElementById("valUmami").textContent = scores.umami ?? "未設定";
+            document.getElementById("valDryness").textContent = scores.dryness ?? "未設定";
 
             const container = document.getElementById("formRadarPreview");
             if (container) {
@@ -1073,7 +1188,7 @@
                 return;
             }
 
-            aiBtn.disabled = false;
+            aiBtn.disabled = true; // 後端辨識接好前保持停用
             grid.innerHTML = uploadedImages.map((src, idx) => `
                 <div class="relative group rounded-xl overflow-hidden border ${idx === 0 ? "border-goldAccent ring-2 ring-goldAccent/30" : "border-stoneWarm"} bg-white aspect-square">
                     <img src="${src}" alt="酒標照片 ${idx + 1}" class="w-full h-full object-cover">
@@ -1101,281 +1216,95 @@
             showToast("已更換酒單封面照片");
         }
 
-        // ==================== 7. Gemini AI 酒標多圖視覺辨識 ====================
-        async function recognizeSakeLabel() {
-            if (!uploadedImages.length) {
-                showToast("請先上傳或拍攝酒標照片", true);
-                return;
-            }
+        // ==================== 7. AI 酒標辨識（後端代理接好後啟用） ====================
+        const AI_FACT_FIELDS = ["sakeName", "brewery", "sakeType", "prefecture", "riceType", "polishingRatio", "alcoholContent", "servingTemp", "sakeMeterValue", "acidityValue", "aminoAcidValue", "yeast", "productionYearMonth", "volume"];
+        let aiLookupSources = {};
+        let aiInferredFields = new Set();
 
-            const btn = document.getElementById("aiRecognizeBtn");
-            const btnText = document.getElementById("aiBtnText");
-            btn.disabled = true;
-            btnText.textContent = "AI 解析中...";
-            const promptText = `你是一位專業的日本清酒唎酒師（Sake Sommelier）。請仔細判讀使用者上傳的清酒正標與背標照片，綜合所有文字與資訊，以純 JSON 格式回傳以下欄位（若照片未標示該資訊，請依該銘柄的公開釀造特性與官方規格合理查詢推估，無法判斷則留空字串）：
-{
-  "sakeName": "清酒完整銘柄名稱（繁體中文）",
-  "brewery": "酒造名稱（繁體中文）",
-  "sakeType": "從以下擇一最符合：純米大吟釀、大吟釀、純米吟釀、吟釀、特別純米酒、純米酒、本釀造、生酒 / 原酒、濁酒 / 氣泡清酒、其他",
-  "prefecture": "日本產地都道府縣（例如：山口縣、山形縣）",
-  "riceType": "使用酒米（例如：山田錦、雄町、五百萬石）",
-  "polishingRatio": "精米步合百分比（例如：50% 或 23%）",
-  "alcoholContent": "酒精濃度（例如：15% 或 16%，若酒標未標示請依該銘柄公開資料查詢推估）",
-  "servingTemp": "建議品飲溫度（從以下擇一：雪冷え (5°C)、花冷え (10°C)、涼冷え (15°C)、常溫 (20°C)、ぬる燗 (40°C)、熱燗 (50°C)）",
-  "sakeColor": "推測酒液外觀顏色（例如：無色透明、晶瑩剔透）",
-  "acidity": "從以下擇一：低（柔和圓潤）、適中（平衡順口）、偏高（清爽俐落）、高酸（酸甜明亮）",
-  "flavor": "主要香氣與風味關鍵字（繁體中文，頓號分隔）",
-  "mouthfeel": "口感與酒體描述（繁體中文，頓號分隔）",
-  "taste": "甘辛與旨味表現（繁體中文，頓號分隔）",
-  "notes": "簡短品飲與搭餐建議（繁體中文，50字內）",
-  "radar": {
-    "aroma": 0到5整數,
-    "sweetness": 0到5整數,
-    "acidityScore": 0到5整數,
-    "umami": 0到5整數,
-    "dryness": 0到5整數
-  }
-}`;
-
-            const parts = [{ text: promptText }];
-            uploadedImages.forEach((dataUrl) => {
-                const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
-                if (match) {
-                    parts.push({
-                        inlineData: {
-                            mimeType: match[1],
-                            data: match[2]
-                        }
-                    });
-                }
+        function renderAiInferredBadges() {
+            document.querySelectorAll(".ai-inferred-badge").forEach((el) => el.remove());
+            aiInferredFields.forEach((fieldId) => {
+                const field = document.getElementById(fieldId);
+                if (!field || !field.parentElement) return;
+                const badge = document.createElement("span");
+                badge.className = "ai-inferred-badge inline-block mt-1 px-2 py-0.5 text-[10px] font-bold rounded-md bg-amber-100 text-amber-700";
+                badge.textContent = aiLookupSources[fieldId]?.sourceUrl ? "AI 查詢，待確認（附來源）" : "AI 推測，待確認";
+                field.insertAdjacentElement("afterend", badge);
             });
+        }
 
-            const payload = {
-                contents: [{ role: "user", parts }],
-                generationConfig: {
-                    responseMimeType: "application/json"
-                }
-            };
-
-            // 修正 blob:https://...usercontent.goog 預覽環境下 hostname 為空字串導致誤判的問題
-            const currentLocationText = `${window.location.href || ""} ${window.location.origin || ""} ${window.location.hostname || ""}`;
-            const isPreviewEnv = /usercontent\.goog/i.test(currentLocationText);
-
-            const sakeKeyEndpoints = [
-                // 1. 第一順位：高免費配額、低延遲多模態模型（免綁卡）
-                {
-                    label: "3.5-flash-lite",
-                    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": GEMINI_API_KEY
-                    }
-                },
-                // 2. 第二順位：Gemini 3.6 Flash 免費版模型（免綁卡）
-                {
-                    label: "3.6-flash",
-                    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": GEMINI_API_KEY
-                    }
-                },
-                // 3. 第三順位：Gemini 4 Hydrogen 免費版模型（免綁卡）
-                {
-                    label: "4-hydrogen",
-                    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": GEMINI_API_KEY
-                    }
-                },
-                // 4. 第四順位：Gemini 3.1 Flash-Lite（獨立免費額度，免綁卡）
-                {
-                    label: "3.1-flash-lite",
-                    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": GEMINI_API_KEY
-                    }
-                },
-                // 5. 第五順位：Gemini 3 Flash Preview（獨立免費額度，免綁卡）
-                {
-                    label: "3-flash-preview",
-                    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": GEMINI_API_KEY
-                    }
-                },
-                // 6. 第六順位：Gemini 3.8 Flash（獨立免費額度，免綁卡）
-                {
-                    label: "3.8-flash",
-                    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": GEMINI_API_KEY
-                    }
-                }
-            ];
-
-            const previewEndpoints = [
-                {
-                    label: "preview-3.5-lite",
-                    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=",
-                    headers: { "Content-Type": "application/json" }
-                },
-                {
-                    label: "preview-3-flash",
-                    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=",
-                    headers: { "Content-Type": "application/json" }
-                },
-                {
-                    label: "preview-2.5-flash",
-                    url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=",
-                    headers: { "Content-Type": "application/json" }
-                }
-            ];
-
-            const endpoints = isPreviewEnv
-                ? [...previewEndpoints, ...sakeKeyEndpoints]
-                : sakeKeyEndpoints;
-
-            const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-            try {
-                let responseJson = null;
-                const endpointStatus = new Map();
-                const permanentSkip = new Set();
-                const maxRounds = 2;
-
-                for (let round = 1; round <= maxRounds; round++) {
-                    if (round > 1) {
-                        btnText.textContent = "AI 尖峰排隊重試中...";
-                        await waitMs(2600);
-                    }
-
-                    let hadTransientErrorThisRound = false;
-
-                    for (const ep of endpoints) {
-                        if (permanentSkip.has(ep.label)) continue;
-
-                        const controller = new AbortController();
-                        const timeoutId = setTimeout(() => controller.abort(), 35000);
-                        try {
-                            const res = await fetch(ep.url, {
-                                method: "POST",
-                                headers: ep.headers,
-                                body: JSON.stringify(payload),
-                                signal: controller.signal
-                            });
-                            clearTimeout(timeoutId);
-                            const data = await res.json();
-
-                            if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-                                responseJson = data;
-                                break;
-                            }
-
-                            const errMsg = data?.error?.message || `HTTP ${res.status}`;
-                            const isQuotaExceeded = res.status === 429 || /quota|rate.?limit|exceeded/i.test(errMsg);
-                            const isTemporaryBusy = res.status === 503 || res.status === 500 ||
-                                /high demand|overloaded|unavailable|try again/i.test(errMsg);
-
-                            if (isQuotaExceeded) {
-                                permanentSkip.add(ep.label);
-                                endpointStatus.set(ep.label, { type: "quota", msg: "今日額度已滿" });
-                                btnText.textContent = "切換備援模型中...";
-                            } else if (isTemporaryBusy) {
-                                hadTransientErrorThisRound = true;
-                                endpointStatus.set(ep.label, { type: "busy", msg: "伺服器尖峰擁塞" });
-                                btnText.textContent = "切換備援模型中...";
-                            } else {
-                                // 400 / 401 / 403 / 404 等非暫時性錯誤，下一輪直接跳過
-                                permanentSkip.add(ep.label);
-                                endpointStatus.set(ep.label, { type: "other", msg: errMsg.slice(0, 70) });
-                            }
-                        } catch (fetchErr) {
-                            clearTimeout(timeoutId);
-                            hadTransientErrorThisRound = true;
-                            const errMsg = fetchErr.name === "AbortError" ? "連線逾時" : (fetchErr.message || "網路中斷");
-                            endpointStatus.set(ep.label, { type: "busy", msg: errMsg });
-                        }
-                    }
-
-                    if (responseJson || !hadTransientErrorThisRound) break;
-                }
-
-                if (!responseJson) {
-                    const statuses = Array.from(endpointStatus.entries());
-                    const hasBusy = statuses.some(([, st]) => st.type === "busy");
-                    const allQuota = statuses.length > 0 && statuses.every(([, st]) => st.type === "quota");
-                    const summary = statuses.map(([label, st]) => `${label}[${st.msg}]`).join(" / ");
-
-                    if (hasBusy) {
-                        console.warn("AI Service Temporarily Busy:", summary);
-                        showToast("Google AI 免費伺服器目前正處於尖峰擁塞（High Demand），請稍候 15～30 秒後再試一次！", true);
-                        return;
-                    }
-                    if (allQuota) {
-                        console.warn("AI Free Quota Exhausted:", summary);
-                        showToast("今日免費版 AI 辨識額度已全數用完，將於台灣時間下午 4:00 自動重置，目前仍可手動填寫儲存！", true);
-                        return;
-                    }
-                    throw new Error(summary || "無法連線至 Gemini AI 服務");
-                }
-
-                // 解析 AI 回傳的 JSON 文字並容錯去除 Markdown 程式碼圍欄
-                let rawText = responseJson.candidates[0].content.parts[0].text.trim();
-                rawText = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
-                const parsed = JSON.parse(rawText);
-
-                // 自動填入表單欄位
-                if (parsed.sakeName) document.getElementById("sakeName").value = parsed.sakeName;
-                if (parsed.brewery) document.getElementById("brewery").value = parsed.brewery;
-                if (parsed.sakeType) {
-                    const typeSel = document.getElementById("sakeType");
-                    const hasOpt = Array.from(typeSel.options).some((opt) => opt.value === parsed.sakeType);
-                    typeSel.value = hasOpt ? parsed.sakeType : "其他";
-                }
-                if (parsed.prefecture) document.getElementById("prefecture").value = parsed.prefecture;
-                if (parsed.riceType) document.getElementById("riceType").value = parsed.riceType;
-                if (parsed.polishingRatio) document.getElementById("polishingRatio").value = parsed.polishingRatio;
-                if (parsed.alcoholContent) document.getElementById("alcoholContent").value = parsed.alcoholContent;
-                if (parsed.servingTemp) syncTempChipByText(parsed.servingTemp);
-                if (parsed.sakeColor) document.getElementById("sakeColor").value = parsed.sakeColor;
-                if (parsed.acidity) {
-                    const acidSel = document.getElementById("acidity");
-                    const hasAcid = Array.from(acidSel.options).some((opt) => opt.value === parsed.acidity);
-                    if (hasAcid) acidSel.value = parsed.acidity;
-                }
-                if (parsed.flavor) document.getElementById("flavor").value = parsed.flavor;
-                if (parsed.mouthfeel) document.getElementById("mouthfeel").value = parsed.mouthfeel;
-                if (parsed.taste) document.getElementById("taste").value = parsed.taste;
-                if (parsed.notes) document.getElementById("notes").value = parsed.notes;
-
-                if (parsed.radar) {
-                    const clampScore = (v) => {
-                        if (v === undefined || v === null || v === "") return 3;
-                        const n = Math.round(Number(v));
-                        return Number.isNaN(n) ? 3 : Math.min(5, Math.max(0, n));
-                    };
-                    document.getElementById("radarAroma").value = clampScore(parsed.radar.aroma);
-                    document.getElementById("radarSweetness").value = clampScore(parsed.radar.sweetness);
-                    document.getElementById("radarAcidityScore").value = clampScore(parsed.radar.acidityScore);
-                    document.getElementById("radarUmami").value = clampScore(parsed.radar.umami);
-                    document.getElementById("radarDryness").value = clampScore(parsed.radar.dryness);
-                    updateFormRadar();
-                }
-
-                showToast("AI 酒標辨識完成，已自動填入表單！");
-            } catch (err) {
-                console.error("AI Recognize Error:", err);
-                const msg = String(err.message || "");
-                showToast(`AI 辨識失敗：${msg}`, true);
-            } finally {
-                btn.disabled = uploadedImages.length === 0;
-                btnText.textContent = "AI 辨識填表";
+        function clearAiInferredField(fieldId) {
+            if (aiInferredFields.delete(fieldId)) {
+                delete aiLookupSources[fieldId];
+                renderAiInferredBadges();
             }
+        }
+
+        // 後端辨識回傳格式：{ labelFields: {欄位: 值}, inferredFields: {欄位: 值} }
+        // 只接受酒標事實欄位；香氣、口感、味道、雷達圖、心得永遠不由 AI 代填。
+        function applyAiRecognitionResult(result) {
+            if (!result || typeof result !== "object") return;
+            const applyFields = (fields, inferred) => {
+                Object.entries(fields || {}).forEach(([fieldId, value]) => {
+                    if (!AI_FACT_FIELDS.includes(fieldId) || value === undefined || value === null || value === "") return;
+                    const field = document.getElementById(fieldId);
+                    if (!field) return;
+                    if (fieldId === "servingTemp") syncTempChipByText(String(value));
+                    else field.value = String(value);
+                    if (inferred) aiInferredFields.add(fieldId);
+                    else aiInferredFields.delete(fieldId);
+                });
+            };
+            applyFields(result.labelFields, false);
+            applyFields(result.inferredFields, true);
+            // AI 查詢酒標未標規格：{ lookupFields: { yeast: { value, sourceUrl, checkedAt } } }
+            // 沒有來源連結就不填，避免把猜測當事實。
+            Object.entries(result.lookupFields || {}).forEach(([fieldId, info]) => {
+                if (!AI_FACT_FIELDS.includes(fieldId) || !info || typeof info !== "object") return;
+                if (!info.value || !/^https:\/\//.test(String(info.sourceUrl || ""))) return;
+                const field = document.getElementById(fieldId);
+                if (!field) return;
+                field.value = String(info.value);
+                aiInferredFields.add(fieldId);
+                aiLookupSources[fieldId] = {
+                    sourceUrl: String(info.sourceUrl),
+                    checkedAt: String(info.checkedAt || new Date().toISOString())
+                };
+            });
+            renderAiInferredBadges();
+            if (aiInferredFields.size) {
+                showToast(`AI 有 ${aiInferredFields.size} 個推測欄位待確認，修改或確認後標籤會消失`);
+            }
+        }
+
+        async function recognizeSakeLabel() {
+            showToast("AI 辨識服務調整中：金鑰已自前端移除，待後端代理接好後再啟用。目前可先手動填寫並儲存。", true);
+            return;
+        }
+
+        // ==================== 分類拆分工具 ====================
+        function normalizeClassification(log) {
+            const tags = Array.isArray(log?.productionTags) ? [...log.productionTags] : [];
+            let sakeType = log?.sakeType || "純米大吟釀";
+            if (sakeType === "生酒 / 原酒") {
+                ["生酒", "原酒"].forEach((t) => { if (!tags.includes(t)) tags.push(t); });
+                sakeType = "其他";
+            } else if (sakeType === "濁酒 / 氣泡清酒") {
+                ["濁酒", "氣泡清酒"].forEach((t) => { if (!tags.includes(t)) tags.push(t); });
+                sakeType = "其他";
+            }
+            return { sakeType, productionTags: tags };
+        }
+
+        function getSelectedProductionTags() {
+            return Array.from(document.querySelectorAll("[data-production-tag]:checked")).map((el) => el.dataset.productionTag);
+        }
+
+        function setSelectedProductionTags(tags) {
+            const selected = new Set(tags || []);
+            document.querySelectorAll("[data-production-tag]").forEach((el) => {
+                el.checked = selected.has(el.dataset.productionTag);
+            });
         }
 
         // ==================== 8. 表單開啟、重置、儲存與編輯 ====================
@@ -1383,15 +1312,21 @@
             document.getElementById("sakeForm").reset();
             document.getElementById("editDocId").value = "";
             document.getElementById("formTitle").textContent = "新增清酒品飲紀錄";
-            document.getElementById("openDate").value = new Date().toISOString().slice(0, 10);
-            renderStarSelector(4);
+            document.getElementById("openDate").value = todayLocalDateString();
+            renderStarSelector(0);
             syncTempChipByText("花冷え (10°C)");
 
             ["radarAroma", "radarSweetness", "radarAcidityScore", "radarUmami", "radarDryness"].forEach((id) => {
-                document.getElementById(id).value = 3;
+                const el = document.getElementById(id);
+                el.value = 0;
+                el.dataset.touched = "false";
             });
             updateFormRadar();
 
+            setSelectedProductionTags([]);
+            aiInferredFields = new Set();
+            aiLookupSources = {};
+            renderAiInferredBadges();
             uploadedImages = [];
             renderImagePreviews();
         }
@@ -1411,9 +1346,21 @@
             document.getElementById("formTitle").textContent = "編輯清酒品飲紀錄";
             document.getElementById("sakeName").value = log.sakeName || "";
             document.getElementById("brewery").value = log.brewery || "";
-            document.getElementById("sakeType").value = log.sakeType || "純米大吟釀";
-            document.getElementById("openDate").value = log.openDate || new Date().toISOString().slice(0, 10);
-            renderStarSelector(log.rating || 4);
+            const classification = normalizeClassification(log);
+            document.getElementById("sakeType").value = classification.sakeType;
+            setSelectedProductionTags(classification.productionTags);
+            aiInferredFields = new Set(Array.isArray(log.aiInferredFields) ? log.aiInferredFields.filter((f) => AI_FACT_FIELDS.includes(f)) : []);
+            aiLookupSources = (log.aiLookupSources && typeof log.aiLookupSources === "object") ? { ...log.aiLookupSources } : {};
+            ["sakeMeterValue", "acidityValue", "aminoAcidValue", "yeast", "productionYearMonth", "volume", "price", "purchasePlace", "occasion", "foodPairing", "repurchase"].forEach((fieldId) => {
+                const field = document.getElementById(fieldId);
+                if (field) field.value = log[fieldId] || "";
+            });
+            renderAiInferredBadges();
+            if (log.sakeType === "生酒 / 原酒" || log.sakeType === "濁酒 / 氣泡清酒") {
+                showToast("舊分類已轉為製法標示，請確認標示並補上特定名稱後再儲存", true);
+            }
+            document.getElementById("openDate").value = log.openDate || todayLocalDateString();
+            renderStarSelector(log.rating || 0);
             document.getElementById("prefecture").value = log.prefecture || "";
             document.getElementById("riceType").value = log.riceType || "";
             document.getElementById("polishingRatio").value = log.polishingRatio || "";
@@ -1427,17 +1374,67 @@
             document.getElementById("notes").value = log.notes || "";
 
             const radar = log.radar || {};
-            document.getElementById("radarAroma").value = radar.aroma ?? 3;
-            document.getElementById("radarSweetness").value = radar.sweetness ?? 3;
-            document.getElementById("radarAcidityScore").value = radar.acidityScore ?? 3;
-            document.getElementById("radarUmami").value = radar.umami ?? 3;
-            document.getElementById("radarDryness").value = radar.dryness ?? 3;
+            { const el = document.getElementById("radarAroma"); const v = radar.aroma; el.value = v ?? 0; el.dataset.touched = (v === undefined || v === null || v === "") ? "false" : "true"; }
+            { const el = document.getElementById("radarSweetness"); const v = radar.sweetness; el.value = v ?? 0; el.dataset.touched = (v === undefined || v === null || v === "") ? "false" : "true"; }
+            { const el = document.getElementById("radarAcidityScore"); const v = radar.acidityScore; el.value = v ?? 0; el.dataset.touched = (v === undefined || v === null || v === "") ? "false" : "true"; }
+            { const el = document.getElementById("radarUmami"); const v = radar.umami; el.value = v ?? 0; el.dataset.touched = (v === undefined || v === null || v === "") ? "false" : "true"; }
+            { const el = document.getElementById("radarDryness"); const v = radar.dryness; el.value = v ?? 0; el.dataset.touched = (v === undefined || v === null || v === "") ? "false" : "true"; }
             updateFormRadar();
 
             uploadedImages = Array.isArray(log.images) ? [...log.images] : (log.image ? [log.image] : []);
             renderImagePreviews();
 
             switchView("form");
+        }
+
+
+        // ==================== 同步去重工具（穩定 ID / 匯入驗證 / 刪除紀錄） ====================
+        function createStableLogId() {
+            if (window.crypto && typeof window.crypto.randomUUID === "function") {
+                return window.crypto.randomUUID();
+            }
+            return `log_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        }
+
+        function isSafeLogId(id) {
+            return typeof id === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(id);
+        }
+
+        function isValidImportedLog(item) {
+            if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+            if (typeof item.sakeName !== "string" || !item.sakeName.trim()) return false;
+            if (typeof item.brewery !== "string" || !item.brewery.trim()) return false;
+            if (item.images !== undefined) {
+                if (!Array.isArray(item.images) || item.images.length > 4) return false;
+                if (!item.images.every((src) => typeof src === "string" && (/^data:image\//.test(src) || /^https:\/\//.test(src)))) return false;
+            }
+            if (item.productionTags !== undefined && (!Array.isArray(item.productionTags) || !item.productionTags.every((t) => typeof t === "string" && t.length <= 20))) return false;
+            if (item.rating !== undefined && item.rating !== null) {
+                const rating = Number(item.rating);
+                if (!Number.isFinite(rating) || rating < 0 || rating > 5) return false;
+            }
+            return true;
+        }
+
+        function normalizeImportedLog(item) {
+            const { pendingSync, pendingDelete, deleted, ...clean } = item;
+            return {
+                ...clean,
+                id: isSafeLogId(item.id) ? item.id : createStableLogId(),
+                updatedAt: item.updatedAt || item.createdAt || new Date().toISOString(),
+                createdAt: item.createdAt || item.updatedAt || new Date().toISOString()
+            };
+        }
+
+        function dedupeImportedLogs(items) {
+            const byId = new Map();
+            items.forEach((item) => {
+                const existing = byId.get(item.id);
+                if (!existing || String(item.updatedAt || "") >= String(existing.updatedAt || "")) {
+                    byId.set(item.id, item);
+                }
+            });
+            return Array.from(byId.values());
         }
 
         async function saveSakeLog(event) {
@@ -1458,8 +1455,22 @@
                     sakeName: document.getElementById("sakeName").value.trim(),
                     brewery: document.getElementById("brewery").value.trim(),
                     sakeType: document.getElementById("sakeType").value,
-                    openDate: document.getElementById("openDate").value || nowIso.slice(0, 10),
-                    rating: Number(document.getElementById("ratingValue").value) || 4,
+                    productionTags: getSelectedProductionTags(),
+                    aiInferredFields: Array.from(aiInferredFields),
+                    aiLookupSources: Object.fromEntries(Object.entries(aiLookupSources).filter(([fieldId]) => aiInferredFields.has(fieldId))),
+                    sakeMeterValue: document.getElementById("sakeMeterValue").value.trim(),
+                    acidityValue: document.getElementById("acidityValue").value.trim(),
+                    aminoAcidValue: document.getElementById("aminoAcidValue").value.trim(),
+                    yeast: document.getElementById("yeast").value.trim(),
+                    productionYearMonth: document.getElementById("productionYearMonth").value,
+                    volume: document.getElementById("volume").value.trim(),
+                    price: document.getElementById("price").value.trim(),
+                    purchasePlace: document.getElementById("purchasePlace").value.trim(),
+                    occasion: document.getElementById("occasion").value.trim(),
+                    foodPairing: document.getElementById("foodPairing").value.trim(),
+                    repurchase: document.getElementById("repurchase").value,
+                    openDate: document.getElementById("openDate").value || todayLocalDateString(),
+                    rating: document.getElementById("ratingValue").value ? Number(document.getElementById("ratingValue").value) : null,
                     prefecture: document.getElementById("prefecture").value.trim(),
                     riceType: document.getElementById("riceType").value.trim(),
                     polishingRatio: document.getElementById("polishingRatio").value.trim(),
@@ -1482,59 +1493,47 @@
                     updatedAt: nowIso
                 };
 
+                const recordId = editId || createStableLogId();
                 if (db && currentUser) {
                     const colRef = collection(db, "users", currentUser.uid, "sakeLogs");
                     try {
-                        if (editId && !editId.startsWith("local_")) {
-                            await withTimeout(updateDoc(doc(colRef, editId), record), 12000);
-                            showToast("已更新雲端品飲紀錄！");
-                        } else {
-                            record.createdAt = nowIso;
-                            await withTimeout(addDoc(colRef, record), 12000);
-                            // 若原本為離線暫存紀錄，成功上雲後清除本機暫存副本
-                            if (editId && editId.startsWith("local_")) {
-                                const cached = await readLocalLogsStore();
-                                await writeLocalLogsStore(cached.filter((i) => i.id !== editId));
-                            }
-                            showToast("已新增並同步至雲端酒單！");
-                        }
+                        const existing = sakeLogs.find((i) => i.id === recordId);
+                        await withTimeout(setDoc(doc(colRef, recordId), {
+                            ...record,
+                            createdAt: existing?.createdAt || nowIso
+                        }, { merge: true }), 12000);
+                        const cachedAfterSave = await readLocalLogsStore();
+                        await writeLocalLogsStore(cachedAfterSave.filter((i) => i.id !== recordId));
+                        showToast(editId ? "已更新雲端品飲紀錄！" : "已新增並同步至雲端酒單！");
                         hideSyncErrorBanner();
                     } catch (cloudErr) {
                         console.error("Cloud Save Fallback to Local:", cloudErr);
                         // 雲端寫入異常時，立即保底存進本機大容量資料庫，確保重新整理不會不見
                         const cached = await readLocalLogsStore();
-                        if (editId) {
-                            const idx = cached.findIndex((item) => item.id === editId);
-                            const fallbackItem = { ...record, id: editId, pendingSync: true, createdAt: (idx !== -1 ? cached[idx].createdAt : nowIso) };
-                            if (idx !== -1) cached[idx] = fallbackItem;
-                            else cached.unshift(fallbackItem);
-                        } else {
-                            const localId = `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                            cached.unshift({ ...record, id: localId, pendingSync: true, createdAt: nowIso });
-                        }
+                        const idx = cached.findIndex((item) => item.id === recordId);
+                        const fallbackItem = { ...record, id: recordId, pendingSync: true, createdAt: (idx !== -1 ? cached[idx].createdAt : (sakeLogs.find((i) => i.id === recordId)?.createdAt || nowIso)) };
+                        if (idx !== -1) cached[idx] = fallbackItem;
+                        else cached.unshift(fallbackItem);
                         await writeLocalLogsStore(cached);
-                        sakeLogs = mergeLogsList(sakeLogs.filter((i) => !i.pendingSync && i.id !== editId), cached);
+                        sakeLogs = mergeLogsList(sakeLogs.filter((i) => !i.pendingSync && i.id !== recordId), cached);
                         renderSakeList();
                         showSyncErrorBanner(cloudErr);
                         showToast("雲端寫入失敗，已自動安全改存本機（重新整理不會消失）！", true);
                     }
                 } else {
                     const cached = await readLocalLogsStore();
-                    if (editId) {
-                        const idx = cached.findIndex((item) => item.id === editId);
-                        if (idx !== -1) {
-                            cached[idx] = { ...cached[idx], ...record };
-                        } else {
-                            cached.unshift({ ...record, id: editId, createdAt: nowIso });
-                        }
-                        showToast("已更新本機品飲紀錄！");
-                    } else {
-                        record.id = `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                        record.createdAt = nowIso;
-                        cached.unshift(record);
-                        showToast("已儲存至本機酒單！");
-                    }
-                    sakeLogs = cached;
+                    const idx = cached.findIndex((item) => item.id === recordId);
+                    const localItem = {
+                        ...(idx !== -1 ? cached[idx] : {}),
+                        ...record,
+                        id: recordId,
+                        pendingSync: true,
+                        createdAt: (idx !== -1 ? cached[idx].createdAt : (sakeLogs.find((i) => i.id === recordId)?.createdAt || nowIso))
+                    };
+                    if (idx !== -1) cached[idx] = localItem;
+                    else cached.unshift(localItem);
+                    showToast(editId ? "已更新本機品飲紀錄！" : "已儲存至本機酒單！");
+                    sakeLogs = mergeLogsList(sakeLogs.filter((i) => i.id !== recordId), cached);
                     await writeLocalLogsStore(cached);
                     renderSakeList();
                 }
@@ -1561,8 +1560,10 @@
                 return;
             }
 
-            const avg = sakeLogs.reduce((sum, item) => sum + (Number(item.rating) || 0), 0) / total;
-            document.getElementById("statAvgRating").textContent = `${avg.toFixed(1)} ★`;
+            const ratedLogs = sakeLogs.filter((item) => Number(item.rating) > 0);
+            document.getElementById("statAvgRating").textContent = ratedLogs.length
+                ? `${(ratedLogs.reduce((sum, item) => sum + Number(item.rating), 0) / ratedLogs.length).toFixed(1)} ★`
+                : "-";
 
             const countMostFrequent = (field) => {
                 const map = {};
@@ -1595,12 +1596,17 @@
             if (clearBtn) clearBtn.classList.toggle("hidden", !keyword);
 
             let filtered = sakeLogs.filter((item) => {
-                if (typeFilter && item.sakeType !== typeFilter) return false;
+                if (typeFilter) {
+                    const cls = normalizeClassification(item);
+                    if (typeFilter.startsWith("tag:")) {
+                        if (!cls.productionTags.includes(typeFilter.slice(4))) return false;
+                    } else if (cls.sakeType !== typeFilter) return false;
+                }
                 if (acidityFilter && item.acidity !== acidityFilter) return false;
                 if (keyword) {
                     const haystack = [
-                        item.sakeName, item.brewery, item.sakeType, item.prefecture,
-                        item.riceType, item.alcoholContent, item.flavor, item.mouthfeel, item.taste, item.notes
+                        item.sakeName, item.brewery, item.sakeType, (item.productionTags || []).join(" "), item.prefecture,
+                        item.riceType, item.alcoholContent, item.yeast, item.purchasePlace, item.occasion, item.foodPairing, item.repurchase, item.flavor, item.mouthfeel, item.taste, item.notes
                     ].join(" ").toLowerCase();
                     if (!haystack.includes(keyword)) return false;
                 }
@@ -1630,8 +1636,8 @@
             emptyState.classList.add("hidden");
             grid.innerHTML = filtered.map((item) => {
                 const cover = (Array.isArray(item.images) && item.images[0]) || item.image || "";
-                const stars = "★".repeat(Number(item.rating) || 0) + "☆".repeat(5 - (Number(item.rating) || 0));
-                const metaTags = [item.prefecture, item.riceType, item.polishingRatio, item.alcoholContent ? `酒精度 ${item.alcoholContent}` : ""].filter(Boolean);
+                const stars = formatStars(item.rating);
+                const metaTags = [...normalizeClassification(item).productionTags, item.prefecture, item.riceType, item.polishingRatio, item.alcoholContent ? `酒精度 ${item.alcoholContent}` : ""].filter(Boolean);
 
                 return `
                 <article onclick="openDetailModal('${escapeHtml(item.id)}')" class="washi-card rounded-2xl p-3.5 sm:p-4 flex gap-3.5 cursor-pointer hover:border-indigoSake/40 hover:shadow-md transition active:scale-[0.99]">
@@ -1644,7 +1650,7 @@
                     <div class="flex-1 min-w-0 flex flex-col justify-between">
                         <div class="space-y-1">
                             <div class="flex items-start justify-between gap-2">
-                                <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-md bg-indigoSake/10 text-indigoSake">${escapeHtml(item.sakeType || "清酒")}</span>
+                                <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-md bg-indigoSake/10 text-indigoSake">${escapeHtml(normalizeClassification(item).sakeType || "清酒")}</span>
                                 <span class="text-xs text-amber-500 tracking-tighter shrink-0">${stars}</span>
                             </div>
                             <h3 class="font-serif font-bold text-base text-sumi truncate">${escapeHtml(item.sakeName)}</h3>
@@ -1668,14 +1674,31 @@
             if (!log) return;
 
             const images = Array.isArray(log.images) ? log.images : (log.image ? [log.image] : []);
-            const stars = "★".repeat(Number(log.rating) || 0) + "☆".repeat(5 - (Number(log.rating) || 0));
+            const stars = formatStars(log.rating);
             const radarSvg = buildRadarSvg(log.radar || {}, 170);
+
+            const advancedFields = [
+                ["日本酒度", log.sakeMeterValue], ["酸度數值", log.acidityValue], ["胺基酸度", log.aminoAcidValue],
+                ["酵母", log.yeast], ["製造年月", log.productionYearMonth], ["容量", log.volume],
+                ["價格", log.price], ["購買地點", log.purchasePlace], ["品飲場合", log.occasion],
+                ["搭配食物", log.foodPairing], ["是否回購", log.repurchase]
+            ].filter(([, value]) => value);
+            const advancedFieldIds = { "日本酒度": "sakeMeterValue", "酸度數值": "acidityValue", "胺基酸度": "aminoAcidValue", "酵母": "yeast", "製造年月": "productionYearMonth", "容量": "volume" };
+            const advancedHtml = advancedFields.length ? `
+                <div class="grid grid-cols-2 gap-2.5 text-xs bg-washi rounded-xl p-3 border border-stoneWarm">
+                    ${advancedFields.map(([label, value]) => {
+                        const fieldId = advancedFieldIds[label];
+                        const source = fieldId ? log.aiLookupSources?.[fieldId] : null;
+                        const pending = fieldId && Array.isArray(log.aiInferredFields) && log.aiInferredFields.includes(fieldId);
+                        return `<div><span class="text-slate-400 block">${escapeHtml(label)}${pending ? "（AI 查詢，待確認）" : ""}</span><span class="font-medium text-sumi">${escapeHtml(value)}</span>${pending && source?.sourceUrl ? `<a href="${escapeHtml(source.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="block text-indigoSake underline mt-0.5">查詢來源${source.checkedAt ? `（${escapeHtml(String(source.checkedAt).slice(0, 10))}）` : ""}</a>` : ""}</div>`;
+                    }).join("")}
+                </div>` : "";
 
             const content = document.getElementById("detailModalContent");
             content.innerHTML = `
                 <div class="flex items-start justify-between gap-3 border-b border-stoneWarm pb-3">
                     <div class="min-w-0">
-                        <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-md bg-indigoSake/10 text-indigoSake mb-1">${escapeHtml(log.sakeType || "清酒")}</span>
+                        <span class="inline-block px-2.5 py-0.5 text-xs font-bold rounded-md bg-indigoSake/10 text-indigoSake mb-1">${escapeHtml([normalizeClassification(log).sakeType, ...normalizeClassification(log).productionTags].filter(Boolean).join(" · ") || "清酒")}</span>
                         <h3 class="font-serif text-xl font-bold text-sumi break-words">${escapeHtml(log.sakeName)}</h3>
                         <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(log.brewery)} · ${escapeHtml(log.openDate || "")}</p>
                     </div>
@@ -1709,6 +1732,8 @@
                     <div><span class="text-slate-400 block">酒液外觀</span><span class="font-medium text-sumi">${escapeHtml(log.sakeColor || "-")}</span></div>
                     <div><span class="text-slate-400 block">酸度表現</span><span class="font-medium text-sumi">${escapeHtml(log.acidity || "-")}</span></div>
                 </div>
+
+                ${advancedHtml}
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                     <div class="w-40 h-40 mx-auto">${radarSvg}</div>
@@ -1768,19 +1793,42 @@
             closeDetailModal();
 
             try {
-                if (db && currentUser && !targetId.startsWith("local_")) {
+                if (db && currentUser) {
                     await withTimeout(deleteDoc(doc(db, "users", currentUser.uid, "sakeLogs", targetId)), 12000);
+                    const cached = await readLocalLogsStore();
+                    await writeLocalLogsStore(cached.filter((item) => item.id !== targetId));
+                    sakeLogs = sakeLogs.filter((item) => item.id !== targetId);
+                    renderSakeList();
                     showToast("已從雲端刪除品飲紀錄");
                 } else {
                     const cached = await readLocalLogsStore();
                     const nextLocal = cached.filter((item) => item.id !== targetId);
+                    nextLocal.unshift({
+                        id: targetId,
+                        deleted: true,
+                        pendingDelete: true,
+                        pendingSync: true,
+                        updatedAt: new Date().toISOString()
+                    });
                     await writeLocalLogsStore(nextLocal);
                     sakeLogs = sakeLogs.filter((item) => item.id !== targetId);
                     renderSakeList();
-                    showToast("已從本機刪除品飲紀錄");
+                    showToast("已從本機刪除，登入後會同步刪除雲端紀錄");
                 }
             } catch (err) {
-                showToast(`刪除失敗：${err.message}`, true);
+                const cached = await readLocalLogsStore();
+                const nextLocal = cached.filter((item) => item.id !== targetId);
+                nextLocal.unshift({
+                    id: targetId,
+                    deleted: true,
+                    pendingDelete: true,
+                    pendingSync: true,
+                    updatedAt: new Date().toISOString()
+                });
+                await writeLocalLogsStore(nextLocal);
+                sakeLogs = sakeLogs.filter((item) => item.id !== targetId);
+                renderSakeList();
+                showToast("雲端刪除暫時失敗，已記錄刪除，連線恢復後自動同步", true);
             }
         }
 
@@ -1860,15 +1908,21 @@
 
         function mergeLogsList(cloudList, localList) {
             const byId = new Map();
-            (cloudList || []).forEach((item) => byId.set(item.id, item));
-            (localList || []).forEach((item) => {
-                if (!byId.has(item.id)) byId.set(item.id, item);
-            });
-            return Array.from(byId.values());
+            const put = (item) => {
+                if (!item || !item.id) return;
+                const existing = byId.get(item.id);
+                if (!existing || String(item.updatedAt || item.createdAt || "") >= String(existing.updatedAt || existing.createdAt || "")) {
+                    byId.set(item.id, item);
+                }
+            };
+            (cloudList || []).forEach(put);
+            (localList || []).forEach(put);
+            return Array.from(byId.values()).filter((item) => !item.deleted && !item.pendingDelete);
         }
 
         async function loadLocalLogs() {
-            sakeLogs = await readLocalLogsStore();
+            const cached = await readLocalLogsStore();
+            sakeLogs = mergeLogsList([], cached);
             renderSakeList();
         }
 
@@ -1881,11 +1935,11 @@
                 showToast("目前沒有可備份的品飲紀錄", true);
                 return;
             }
-            const blob = new Blob([JSON.stringify(sakeLogs, null, 2)], { type: "application/json" });
+            const blob = new Blob([JSON.stringify(sakeLogs.filter((i) => !i.deleted && !i.pendingDelete), null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `sake-tasting-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `sake-tasting-backup-${todayLocalDateString()}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1899,52 +1953,62 @@
 
             try {
                 const text = await file.text();
-                const imported = JSON.parse(text);
-                if (!Array.isArray(imported)) {
+                const parsed = JSON.parse(text);
+                if (!Array.isArray(parsed)) {
                     throw new Error("備份檔格式不正確");
                 }
+                if (!parsed.every(isValidImportedLog)) {
+                    throw new Error("備份檔中有格式不正確的紀錄，已停止匯入，未寫入任何資料");
+                }
+                const imported = dedupeImportedLogs(parsed.map(normalizeImportedLog));
 
                 if (db && currentUser) {
                     const colRef = collection(db, "users", currentUser.uid, "sakeLogs");
+                    let completed = 0;
                     try {
                         for (const item of imported) {
-                            const { id, pendingSync, ...cleanData } = item;
+                            const { id, ...cleanData } = item;
                             if (Array.isArray(cleanData.images)) {
                                 cleanData.images = await prepareImagesForCloud(cleanData.images);
                             }
-                            await withTimeout(addDoc(colRef, {
+                            await withTimeout(setDoc(doc(colRef, id), {
                                 ...cleanData,
                                 importedAt: new Date().toISOString()
-                            }), 12000);
+                            }, { merge: true }), 12000);
+                            completed += 1;
                         }
                         hideSyncErrorBanner();
-                        showToast(`已成功還原 ${imported.length} 筆紀錄至雲端！`);
+                        showToast(`已還原 ${imported.length} 筆紀錄至雲端（相同編號已去重）！`);
                     } catch (cloudErr) {
+                        const remaining = imported.slice(completed);
                         const cached = await readLocalLogsStore();
-                        imported.forEach((item) => {
-                            const newId = `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                            cached.unshift({ ...item, id: newId, pendingSync: true });
-                        });
-                        await writeLocalLogsStore(cached);
-                        sakeLogs = mergeLogsList(sakeLogs, cached);
+                        const byId = new Map(cached.map((i) => [i.id, i]));
+                        remaining.forEach((item) => byId.set(item.id, { ...item, pendingSync: true }));
+                        const nextLocal = Array.from(byId.values());
+                        await writeLocalLogsStore(nextLocal);
+                        sakeLogs = mergeLogsList(sakeLogs, nextLocal);
                         renderSakeList();
                         showSyncErrorBanner(cloudErr);
-                        showToast(`雲端還原受限，已改為還原 ${imported.length} 筆至本機！`, true);
+                        showToast(`已完成 ${completed} 筆，其餘 ${remaining.length} 筆改存本機待同步，不會重複！`, true);
                     }
                 } else {
                     const cached = await readLocalLogsStore();
-                    const existingIds = new Set(cached.map((i) => i.id));
-                    const merged = [...cached];
+                    const byId = new Map(cached.map((i) => [i.id, i]));
+                    let added = 0;
+                    let updated = 0;
                     imported.forEach((item) => {
-                        const newId = item.id && !existingIds.has(item.id)
-                            ? item.id
-                            : `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                        merged.push({ ...item, id: newId });
+                        const existing = byId.get(item.id);
+                        if (!existing) added += 1;
+                        else if (String(item.updatedAt || "") > String(existing.updatedAt || "")) updated += 1;
+                        if (!existing || String(item.updatedAt || "") >= String(existing.updatedAt || "")) {
+                            byId.set(item.id, { ...item, pendingSync: true });
+                        }
                     });
-                    sakeLogs = merged;
+                    const merged = Array.from(byId.values());
                     await writeLocalLogsStore(merged);
+                    sakeLogs = mergeLogsList([], merged);
                     renderSakeList();
-                    showToast(`已成功還原 ${imported.length} 筆紀錄至本機！`);
+                    showToast(`已還原至本機：新增 ${added} 筆、更新 ${updated} 筆，相同編號已去重！`);
                 }
             } catch (err) {
                 showToast(`還原失敗：${err.message}`, true);
@@ -2031,18 +2095,22 @@
             isSyncingPending = true;
             try {
                 const cached = await readLocalLogsStore();
-                const pendingItems = cached.filter((item) => item.pendingSync);
+                const pendingItems = cached.filter((item) => item.pendingSync || item.pendingDelete || String(item.id || "").startsWith("local_"));
                 if (!pendingItems.length) return;
 
                 const colRef = collection(db, "users", user.uid, "sakeLogs");
                 const syncedIds = new Set();
                 for (const item of pendingItems) {
                     try {
-                        const { id, pendingSync, ...cleanData } = item;
-                        if (Array.isArray(cleanData.images)) {
-                            cleanData.images = await prepareImagesForCloud(cleanData.images);
+                        const { id, pendingSync, pendingDelete, deleted, ...cleanData } = item;
+                        if (pendingDelete || deleted) {
+                            await withTimeout(deleteDoc(doc(colRef, id)), 12000);
+                        } else {
+                            if (Array.isArray(cleanData.images)) {
+                                cleanData.images = await prepareImagesForCloud(cleanData.images);
+                            }
+                            await withTimeout(setDoc(doc(colRef, id), cleanData, { merge: true }), 12000);
                         }
-                        await withTimeout(addDoc(colRef, cleanData), 12000);
                         syncedIds.add(id);
                     } catch (err) {
                         console.warn("Pending item sync deferred:", err);
@@ -2079,7 +2147,7 @@
                         // 先載入本機暫存紀錄，避免雲端尚未回應或失敗時畫面空白
                         const cachedLocal = await readLocalLogsStore();
                         if (cachedLocal.length) {
-                            sakeLogs = cachedLocal;
+                            sakeLogs = mergeLogsList([], cachedLocal);
                             renderSakeList();
                         }
 
@@ -2107,7 +2175,7 @@
                                 ...docSnap.data()
                             }));
                             const latestLocal = await readLocalLogsStore();
-                            const unsyncedLocal = latestLocal.filter((i) => i.pendingSync);
+                            const unsyncedLocal = latestLocal.filter((i) => i.pendingSync || i.pendingDelete || String(i.id || "").startsWith("local_"));
 
                             sakeLogs = mergeLogsList(cloudDocs, unsyncedLocal);
                             renderSakeList();
@@ -2122,7 +2190,7 @@
                             console.error("Firestore Snapshot Error:", err);
                             showSyncErrorBanner(err);
                             // 雲端讀取失敗時保留並顯示本機紀錄，確保重新整理資料不遺失
-                            sakeLogs = await readLocalLogsStore();
+                            sakeLogs = mergeLogsList([], await readLocalLogsStore());
                             renderSakeList();
                         });
                     } else {
@@ -2137,7 +2205,16 @@
         }
 
         // ==================== 12. 掛載全域函式並啟動應用 ====================
+        AI_FACT_FIELDS.forEach((fieldId) => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.addEventListener("input", () => clearAiInferredField(fieldId));
+                field.addEventListener("change", () => clearAiInferredField(fieldId));
+            }
+        });
+
         Object.assign(window, {
+            applyAiRecognitionResult,
             copyCurrentUrl,
             hideSyncErrorBanner,
             toggleUserMenu,
@@ -2156,6 +2233,7 @@
             saveSakeLog,
             selectTempChip,
             updateFormRadar,
+            markRadarTouched,
             appendTag,
             setRating,
             setCoverImage,
@@ -2170,7 +2248,7 @@
         });
 
         detectInAppBrowser();
-        renderStarSelector(4);
+        renderStarSelector(0);
         updateFormRadar();
         initFirebase();
     </script>
